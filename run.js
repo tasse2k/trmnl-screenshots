@@ -177,9 +177,16 @@ function takeScreenshot(slug, dashboardUrl, outputFile) {
   }
 }
 
+// Depth 2: every pixel goes to the NEAREST of the panel's four levels
+// (0/85/170/255), with no dither. The frame is flat palette colours plus
+// antialiased edges, and an ordered dither turned those edges into a dot
+// pattern that read as speckled, dirty text on the OG. Rounding is still a
+// pure function of the pixel, so an unchanged region stays byte-identical
+// (which is why error diffusion was ruled out). tools/frame.js in
+// wetterstation must use the same arguments.
 function convertImage(rawFile, outFile, depth) {
   const args = depth === 2
-    ? [rawFile, '-colorspace', 'Gray', '-ordered-dither', 'o4x4,4', '-depth', '2', '-strip', `png:${outFile}`]
+    ? [rawFile, '-colorspace', 'Gray', '+dither', '-posterize', '4', '-depth', '2', '-strip', `png:${outFile}`]
     : [rawFile, '-monochrome', '-colors', '2', '-depth', '1', '-strip', `png:${outFile}`];
   run('convert', args);
 }
